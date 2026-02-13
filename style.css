@@ -1,0 +1,45 @@
+body {
+    background-color: #f1f8e9; /* Creamy light green */
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    margin: 0;
+    color: #2d6a4f; /* Deep Matcha */
+}
+
+.container { text-align: center; }
+
+#timer {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-bottom: 40px;
+}
+
+.time-box {
+    background: #95d5b2; /* Matcha leaf color */
+    color: white;
+    padding: 20px;
+    border-radius: 15px;
+    min-width: 70px;
+    box-shadow: 0 4px 15px rgba(45, 106, 79, 0.2);
+}
+
+#proceedBtn {
+    padding: 15px 50px;
+    border: none;
+    border-radius: 30px;
+    background-color: #40916c; /* Deep Matcha button */
+    color: white;
+    font-weight: bold;
+    transition: all 0.4s ease;
+    opacity: 0.4;
+}
+
+#proceedBtn:enabled {
+    opacity: 1;
+    background-color: #2d6a4f;
+    box-shadow: 0 5px 20px rgba(45, 106, 79, 0.4);
+}

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Valentine Maze Escape</title>
+    <style>
+        body {
+            margin: 0; padding: 0; overflow: hidden;
+            background-color: #b512d63d; touch-action: none;
+            font-family: sans-serif; display: flex; flex-direction: column; align-items: center;
+        }
+        #ui-container { margin-top: 20px; color: #5c2d6a; font-weight: bold; text-align: center; }
+        
+        /* Maze Grid Styles */
+        #maze-container {
+            position: relative;
+            display: grid;
+            background: #d5e7db;
+            border: 5px solid #55056e;
+            border-radius: 10px;
+            margin-top: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .cell { width: 35px; height: 35px; box-sizing: border-box; }
+        .wall { background-color: #4d056e; border: 1px solid #d8f3dc; }
+        
+        /* Icons */
+        .icon { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+        #player { position: absolute; width: 35px; height: 35px; transition: all 0.1s ease; z-index: 5; }
+        #finish { position: absolute; width: 35px; height: 35px; z-index: 4; }
+
+        /* Controls for Mobile */
+        #controls { margin-top: 20px; display: grid; grid-template-columns: repeat(3, 60px); gap: 10px; }
+        .control-btn { 
+            width: 60px; height: 60px; background: #4d056e; color: white; 
+            border: none; border-radius: 10px; font-weight: bold; font-size: 20px;
+        }
+
+        #win-popup {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: white; padding: 30px; border-radius: 20px; text-align: center;
+            display: none; z-index: 100; box-shadow: 0 0 50px rgba(0,0,0,0.3);
+            width: 80%; max-width: 320px;
+        }
+        .surprise-img { width: 100%; border-radius: 15px; margin-bottom: 15px; }
+        .game-btn {
+            display: inline-block; padding: 10px 20px; background: #4d056e;
+            color: white; border: none; border-radius: 10px; text-decoration: none;
+            font-size: 1rem; font-weight: bold; margin: 5px; cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="ui-container">
+        <h2>Find your way to my heart! 💜</h2>
+        <p>Use Arrows or Buttons to move</p>
+    </div>
+
+    <div id="maze-container">
+        <div id="player"><img src="player1.jpg" class="icon" alt="You"></div>
+        <div id="finish"><img src="player2.jpg" class="icon" alt="Finish"></div>
+    </div>
+
+    <div id="controls">
+        <div></div><button class="control-btn" onclick="move(0, -1)">↑</button><div></div>
+        <button class="control-btn" onclick="move(-1, 0)">←</button>
+        <button class="control-btn" onclick="move(0, 1)">↓</button>
+        <button class="control-btn" onclick="move(1, 0)">→</button>
+    </div>
+
+    <div id="win-popup">
+        <img src="prize.jpg" class="surprise-img" alt="Surprise!">
+        <h2>You found me! 💜</h2>
+        <p>Happy Valentine's Day!</p>
+        <button onclick="location.reload()" class="game-btn">Play Again</button>
+        <a href="display.html" class="game-btn">Back to Gallery</a>
+    </div>
+
+    <script>
+        // 0 = path, 1 = wall
+        const mazeLayout = [
+            [0,1,0,0,0,1,0,0,0,0],
+            [0,1,0,1,0,1,0,1,1,0],
+            [0,0,0,1,0,0,0,0,1,0],
+            [1,1,0,1,1,1,1,0,1,0],
+            [0,0,0,0,0,0,1,0,0,0],
+            [0,1,1,1,1,0,1,1,1,0],
+            [0,1,0,0,0,0,0,0,1,0],
+            [0,1,0,1,1,1,1,0,1,0],
+            [0,0,0,0,0,0,0,0,0,0]
+        ];
+
+        const cellSize = 35;
+        const rows = mazeLayout.length;
+        const cols = mazeLayout[0].length;
+        let playerPos = { x: 0, y: 0 };
+        const finishPos = { x: 9, y: 8 };
+
+        // Create the Maze
+        const container = document.getElementById('maze-container');
+        container.style.gridTemplateColumns = `repeat(${cols}, ${cellSize}px)`;
+        
+        for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+                const cell = document.createElement('div');
+                cell.className = 'cell' + (mazeLayout[r][c] === 1 ? ' wall' : '');
+                container.appendChild(cell);
+            }
+        }
+
+        function updatePosition() {
+            const p = document.getElementById('player');
+            p.style.left = playerPos.x * cellSize + 'px';
+            p.style.top = playerPos.y * cellSize + 'px';
+
+            const f = document.getElementById('finish');
+            f.style.left = finishPos.x * cellSize + 'px';
+            f.style.top = finishPos.y * cellSize + 'px';
+
+            if (playerPos.x === finishPos.x && playerPos.y === finishPos.y) {
+                document.getElementById('win-popup').style.display = 'block';
+            }
+        }
+
+        function move(dx, dy) {
+            const newX = playerPos.x + dx;
+            const newY = playerPos.y + dy;
+
+            if (newX >= 0 && newX < cols && newY >= 0 && newY < rows) {
+                if (mazeLayout[newY][newX] === 0) {
+                    playerPos.x = newX;
+                    playerPos.y = newY;
+                    updatePosition();
+                }
+            }
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowUp') move(0, -1);
+            if (e.key === 'ArrowDown') move(0, 1);
+            if (e.key === 'ArrowLeft') move(-1, 0);
+            if (e.key === 'ArrowRight') move(1, 0);
+        });
+
+        updatePosition();
+    </script>
+
+    <audio id="globalMusic" loop>
+    <source src="untilifoundyou.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+    window.onload = function() {
+        const audio = document.getElementById('globalMusic');
+        const isMusicPlaying = localStorage.getItem('musicPlaying');
+        const savedTime = localStorage.getItem('musicTimestamp');
+
+        if (isMusicPlaying === 'true') {
+            // 1. Set the time immediately before playing
+            if (savedTime) {
+                // We add a tiny offset (0.1s) to account for page load lag
+                audio.currentTime = parseFloat(savedTime) + 0.1;
+            }
+
+            // 2. Start with volume at 0 for a smooth fade-in
+            audio.volume = 0;
+            
+            audio.play().then(() => {
+                // 3. Smooth Fade-In effect
+                let vol = 0;
+                const fadeIn = setInterval(() => {
+                    if (vol < 1) {
+                        vol += 0.05;
+                        audio.volume = Math.min(vol, 1);
+                    } else {
+                        clearInterval(fadeIn);
+                    }
+                }, 50); // Increase volume every 50ms
+            }).catch(error => {
+                console.log("Interaction required to resume music.");
+            });
+        }
+
+        // 4. Ultra-fast Sync (Updates every 100ms instead of 500ms)
+        // This makes sure that if the user clicks a link suddenly, 
+        // the saved timestamp is as accurate as possible.
+        setInterval(() => {
+            if (!audio.paused) {
+                localStorage.setItem('musicTimestamp', audio.currentTime);
+            }
+        }, 100);
+    };
+
+    // 5. Save exactly when the user clicks a link/leaves
+    window.onbeforeunload = function() {
+        const audio = document.getElementById('globalMusic');
+        if (audio) {
+            localStorage.setItem('musicTimestamp', audio.currentTime);
+        }
+    };
+</script>
+
+</body>
+</html>
